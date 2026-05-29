@@ -1,0 +1,64 @@
+# ─── Configuration de l'agrégateur ───────────────────────────────
+database: aggregator.db
+subject: "🗞️ Votre résumé quotidien"
+
+# Mots-clés globaux : ne garder que les infos qui en contiennent un.
+# Laisser vide ([]) pour tout garder. Peut être surchargé par source.
+keywords: []
+
+# ─── Sources ─────────────────────────────────────────────────────
+sources:
+  # --- RSS : le plus simple et le plus fiable ---
+  - name: "Le Monde — Une"
+    type: rss
+    url: "https://www.lemonde.fr/rss/une.xml"
+    limit: 15
+
+  - name: "Hacker News"
+    type: rss
+    url: "https://hnrss.org/frontpage"
+    keywords: ["python", "ia", "ai", "data"]   # filtre propre à cette source
+
+  # --- API JSON (exemple : météo Open-Meteo, sans clé) ---
+  # 'items_path' pointe vers la liste dans le JSON ; 'fields' mappe les champs.
+  # Pour une API à la structure complexe, écrire une fonction dédiée dans
+  # collectors.py est souvent plus clair que ce mapping générique.
+  - name: "Actus (API)"
+    type: api
+    url: "https://exemple-api.com/v1/articles"
+    headers:
+      Authorization: "Bearer VOTRE_CLE"     # à externaliser si secret
+    items_path: "data.articles"
+    fields:
+      title: "headline"
+      url: "link"
+      summary: "description"
+      published: "publishedAt"
+    limit: 10
+
+  # --- Scraping (sites sans RSS ni API) ---
+  # Inspecter le HTML de la page pour trouver les bons sélecteurs CSS.
+  - name: "Site sans API"
+    type: scrape
+    url: "https://example.com/actualites"
+    selectors:
+      item: "article.post"   # le bloc répété de chaque info
+      title: "h2"            # le titre, à l'intérieur du bloc
+      link: "a"              # le lien (on lit l'attribut href)
+    limit: 10
+
+# ─── Diffusion ───────────────────────────────────────────────────
+# Identifiants (mots de passe, clés) → variables d'environnement, PAS ici.
+email:
+  enabled: true
+  smtp_host: "smtp.sendgrid.net"   # ou smtp-relay.brevo.com, email-smtp.<region>.amazonaws.com…
+  smtp_port: 587
+  from: "agregateur@tondomaine.com"
+  to:
+    - "toi@exemple.com"
+
+sms:
+  enabled: false          # passer à true une fois Twilio configuré
+  from: "+1XXXXXXXXXX"     # ton numéro Twilio
+  to:
+    - "+225XXXXXXXXXX"

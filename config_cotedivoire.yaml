@@ -1,0 +1,251 @@
+# ═══════════════════════════════════════════════════════════════════
+#  Agrégateur — Actualité ivoirienne par thème
+#  Chaque "name" devient une section du résumé quotidien.
+# ═══════════════════════════════════════════════════════════════════
+database: aggregator_ci.db
+subject: "🇨🇮 Veille Côte d'Ivoire — résumé du jour"
+keywords: []   # pas de filtre global ; on filtre par source ci-dessous
+
+sources:
+
+  # ─── ÉCONOMIE & BUSINESS ───────────────────────────────────────
+  # Flux RSS de rubrique AIP (site WordPress, flux = URL rubrique + /feed/)
+  - name: "💼 Économie & Business"
+    type: rss
+    url: "https://www.aip.ci/category/rubriques/economie/feed/"
+    limit: 20
+
+  # ─── AGRICULTURE ───────────────────────────────────────────────
+  - name: "🌾 Agriculture"
+    type: rss
+    url: "https://www.aip.ci/category/rubriques/agriculture/feed/"
+    limit: 20
+
+  # ─── SANTÉ ─────────────────────────────────────────────────────
+  - name: "🏥 Santé"
+    type: rss
+    url: "https://www.aip.ci/category/rubriques/sante/feed/"
+    limit: 20
+
+  # ─── POLITIQUE ─────────────────────────────────────────────────
+  - name: "🏛️ Politique"
+    type: rss
+    url: "https://www.aip.ci/category/rubriques/politique/feed/"
+    limit: 20
+
+  # ─── PLAN DE DÉVELOPPEMENT ─────────────────────────────────────
+  # Pas de rubrique dédiée : on filtre le flux principal par mots-clés.
+  - name: "📈 Plan de développement"
+    type: rss
+    url: "https://www.aip.ci/feed/"
+    limit: 60
+    keywords:
+      - "Plan National de Développement"
+      - "PND"
+      - "développement"
+      - "infrastructure"
+      - "investissement"
+      - "CEPICI"
+      - "projet structurant"
+      - "croissance"
+      - "BTP"
+      - "zone industrielle"
+
+  # ─── ÉDUCATION ─────────────────────────────────────────────────
+  - name: "🎓 Éducation"
+    type: rss
+    url: "https://www.aip.ci/feed/"
+    limit: 60
+    keywords:
+      - "éducation"
+      - "école"
+      - "université"
+      - "enseignement"
+      - "élèves"
+      - "étudiants"
+      - "baccalauréat"
+      - "examen"
+      - "formation"
+      - "bourse"
+      - "CAFOP"
+
+  # ─── BIEN-ÊTRE ─────────────────────────────────────────────────
+  - name: "🌿 Bien-être & social"
+    type: rss
+    url: "https://www.aip.ci/feed/"
+    limit: 60
+    keywords:
+      - "bien-être"
+      - "protection sociale"
+      - "couverture maladie"
+      - "CMU"
+      - "logement social"
+      - "famille"
+      - "cadre de vie"
+      - "environnement"
+      - "qualité de vie"
+
+  # ─── PORTAIL GÉNÉRALISTE (RSS Abidjan.net) ─────────────────────
+  # ⚠️ À COMPLÉTER : récupère l'URL exacte du flux sur
+  #    https://news.abidjan.net/rss  (choisis la catégorie voulue)
+  # - name: "🗞️ Abidjan.net — Une"
+  #   type: rss
+  #   url: "https://news.abidjan.net/rss/..."   # <-- coller l'URL réelle
+  #   limit: 20
+
+  # ─── RADAR EMPLOI CACHÉ (signaux faibles) ──────────────────────
+  # Réutilise le flux éco, mais ne garde que les news qui annoncent
+  # une embauche imminente AVANT publication d'une offre.
+  - name: "📡 Radar emploi caché"
+    type: rss
+    url: "https://www.aip.ci/category/rubriques/economie/feed/"
+    limit: 40
+    keywords:
+      - "recrute"
+      - "recrutement"
+      - "embauche"
+      - "lève des fonds"
+      - "levée de fonds"
+      - "nouvelle usine"
+      - "inaugure"
+      - "s'implante"
+      - "implantation"
+      - "ouvre un bureau"
+      - "extension"
+      - "expansion"
+      - "investit"
+      - "appel à projets"
+      - "agro-transformation"
+      - "création d'emplois"
+      - "emplois"
+
+  # ─── OFFRES D'EMPLOI PUBLIQUES (scraping) ──────────────────────
+  # ⚠️ Les sélecteurs CSS ci-dessous sont des EXEMPLES.
+  #    Ouvre la page → clic droit → "Inspecter" → ajuste item/title/link.
+  - name: "🧑‍💼 Offres — Novojob"
+    type: scrape
+    url: "https://www.novojob.com/cote-d-ivoire/offres-d-emploi"
+    selectors:
+      item: ".job-card, article, .offer"     # bloc de chaque offre
+      title: "h2, h3, .job-title"
+      link: "a"
+    limit: 25
+
+  - name: "🧑‍💼 Offres — Educarriere"
+    type: scrape
+    url: "https://emploi.educarriere.ci/nos-offres"
+    selectors:
+      item: ".offre, .job, article"
+      title: "h2, h3, .titre"
+      link: "a"
+    limit: 25
+
+  # ─── APPELS D'OFFRES (signal de marchés → futurs recrutements) ──
+  - name: "📑 Appels d'offres"
+    type: scrape
+    url: "https://www.educarriere.ci/appelsdoffres/page/all"
+    selectors:
+      item: ".appel, tr, article, .item"
+      title: "h2, h3, td, a"
+      link: "a"
+    limit: 20
+
+  # ─── GÉNÉRALISTES SANS RSS (scraping) ──────────────────────────
+  # ⚠️ Sélecteurs de DÉPART : lance d'abord `python inspect_page.py <url>`
+  #    pour obtenir les vrais sélecteurs, puis remplace item/title/link.
+  # Les `keywords` limitent ces généralistes à tes thèmes (sinon trop de bruit).
+  - name: "🌍 Koaci"
+    type: scrape
+    url: "https://www.koaci.com/"
+    selectors:
+      item: "article, .article, .post, .card, .news"
+      title: "h2 a, h3 a, h2, h3, .title"
+      link: "h2 a, h3 a, a"
+    limit: 25
+    keywords:
+      - "Côte d'Ivoire"
+      - "économie"
+      - "agriculture"
+      - "santé"
+      - "éducation"
+      - "emploi"
+      - "recrute"
+      - "investissement"
+
+  - name: "🌍 Fraternité Matin"
+    type: scrape
+    url: "https://www.fratmat.info/"
+    selectors:
+      item: "article, .article, .post, .card, .views-row"
+      title: "h2 a, h3 a, h2, h3, .title"
+      link: "h2 a, h3 a, a"
+    limit: 25
+    keywords:
+      - "économie"
+      - "agriculture"
+      - "développement"
+      - "santé"
+      - "éducation"
+      - "emploi"
+      - "recrute"
+      - "investissement"
+
+  - name: "🌍 Linfodrome"
+    type: scrape
+    url: "https://www.linfodrome.com/"
+    selectors:
+      item: "article, .article, .post, .card, .item"
+      title: "h2 a, h3 a, h2, h3, .title"
+      link: "h2 a, h3 a, a"
+    limit: 25
+    keywords:
+      - "économie"
+      - "agriculture"
+      - "développement"
+      - "santé"
+      - "éducation"
+      - "emploi"
+      - "recrute"
+      - "investissement"
+  
+  - name: "L'Intelligent d'Abidjan"
+    type: rss
+    url: "https://www.lintelligentdabidjan.info/news/feed/"
+    limit: 20
+    
+  - name: "Africtelegraph"
+    type: rss
+    url: "https://africtelegraph.com/feed/"
+    limit: 20
+  
+  - name: "Connectionivoirienne"
+    type: rss
+    url: "https://connectionivoirienne.net/feed/"
+    limit: 20
+  
+  - name: "Afrique-sur7"
+    type: rss
+    url: "https://www.afrique-sur7.fr/feed/"
+    limit: 20
+  
+  - name: "7info"
+    type: rss
+    url: "https://www.7info.ci/feed/"
+    limit: 20
+
+# ═══════════════════════════════════════════════════════════════════
+#  Diffusion (secrets → variables d'environnement, pas ici)
+# ═══════════════════════════════════════════════════════════════════
+email:
+  enabled: false
+  smtp_host: "smtp-relay.brevo.com"     # Brevo (fr) ; ou smtp.sendgrid.net, AWS SES
+  smtp_port: 587
+  from: "veille@tondomaine.com"
+  to:
+    - "toi@exemple.com"
+
+sms:
+  enabled: false
+  from: "+1XXXXXXXXXX"
+  to:
+    - "+225XXXXXXXXXX"
