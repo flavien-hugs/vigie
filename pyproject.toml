@@ -1,19 +1,40 @@
 [project]
-name = "scrapping-bd"
-version = "0.1.0"
-description = ""
+name = "vigie"
+version = "0.2.0"
+description = "Vigie — agrégateur d'actualité ivoirienne (RSS / API / scraping), classement par catégories et résumé quotidien par email/SMS."
 authors = [
-    {name = "flavien-hugs",email = "flavienhugs@pm.me"}
+    {name = "flavien-hugs", email = "flavienhugs@pm.me"}
 ]
-requires-python = "^3.14"
+readme = "README.md"
+requires-python = ">=3.11,<4.0"
 dependencies = [
     "feedparser (>=6.0.12,<7.0.0)",
     "requests (>=2.34.2,<3.0.0)",
     "beautifulsoup4 (>=4.14.3,<5.0.0)",
-    "pyyaml (>=6.0.3,<7.0.0)"
+    "pyyaml (>=6.0.3,<7.0.0)",
 ]
 
+[project.scripts]
+vigie = "vigie.cli:main"
+
+[tool.poetry]
+packages = [{include = "vigie", from = "src"}]
+
+[tool.poetry.group.dev.dependencies]
+pytest = ">=8.0,<9.0"
+ruff = ">=0.6,<1.0"
 
 [build-system]
 requires = ["poetry-core>=2.0.0,<3.0.0"]
 build-backend = "poetry.core.masonry.api"
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

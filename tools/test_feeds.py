@@ -7,12 +7,18 @@ Usage :
 Pour chaque site, dès qu'un flux renvoie des articles, on s'arrête et on
 l'affiche au format prêt à coller dans config.yaml.
 """
+
+import logging
 import sys
 
 try:
     import feedparser
 except ImportError:
     sys.exit("Installe d'abord la dépendance :  pip install feedparser")
+
+# Logs (progression du scan) -> stderr ; les blocs YAML à coller -> stdout (print).
+logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stderr)
+log = logging.getLogger("test_feeds")
 
 
 # Hypothèses de flux par site (du plus probable au moins probable).
@@ -60,31 +66,31 @@ def main():
 
     working = []
     for name, urls in groups.items():
-        print(f"\n=== {name} ===")
+        log.info("\n=== %s ===", name)
         for url in urls:
             try:
                 d = feedparser.parse(url)
                 n = len(d.entries)
                 if n > 0:
                     title = (d.feed.get("title", "") or "")[:45]
-                    print(f"  ✅ {url}  ({n} articles — « {title} »)")
+                    log.info("  ✅ %s  (%d articles — « %s »)", url, n, title)
                     working.append((name, url))
                     break  # un flux qui marche suffit pour ce site
-                print(f"  ❌ {url}  (0 article)")
+                log.info("  ❌ %s  (0 article)", url)
             except Exception as e:
-                print(f"  ⚠️  {url}  ({e})")
+                log.warning("  ⚠️  %s  (%s)", url, e)
 
-    print("\n" + "=" * 60)
+    log.info("\n%s", "=" * 60)
     if working:
-        print("Flux fonctionnels — à coller dans la section 'sources:' :\n")
+        log.info("Flux fonctionnels — à coller dans la section 'sources:' :\n")
         for name, url in working:
             clean = name.replace("🗞️ ", "")
             print(f'  - name: "{clean}"')
-            print(f"    type: rss")
+            print("    type: rss")
             print(f'    url: "{url}"')
-            print(f"    limit: 20\n")
+            print("    limit: 20\n")
     else:
-        print("Aucun flux RSS trouvé. Ces sites nécessitent du scraping (type: scrape).")
+        log.warning("Aucun flux RSS trouvé. Ces sites nécessitent du scraping (type: scrape).")
 
 
 if __name__ == "__main__":

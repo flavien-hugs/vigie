@@ -2,42 +2,121 @@
 #  Agrégateur — Actualité ivoirienne par thème
 #  Chaque "name" devient une section du résumé quotidien.
 # ═══════════════════════════════════════════════════════════════════
-database: aggregator_ci.db
-subject: "🇨🇮 Veille Côte d'Ivoire — résumé du jour"
+database: data.db
+subject: "Veille Côte d'Ivoire — résumé du jour"
 keywords: []   # pas de filtre global ; on filtre par source ci-dessous
+
+# ═══════════════════════════════════════════════════════════════════
+#  Catégories (classement hybride) — voir aussi le `category:` des sources.
+#  • Une source qui déclare `category:` impose sa catégorie (flux AIP ci-dessous).
+#  • Les sources généralistes (Koaci, Fratmat, 7info…) n'ont PAS de `category:`
+#    et sont rangées automatiquement via les mots-clés ci-dessous.
+#  • L'ORDRE = la priorité (1re catégorie qui matche). Sinon → « Divers ».
+#  Les libellés ici sont IDENTIQUES aux `category:` des sources, pour que
+#  thématiques et généralistes se retrouvent dans la même section.
+# ═══════════════════════════════════════════════════════════════════
+categories:
+  "Emploi & opportunités":
+    - "recrute"
+    - "recrutement"
+    - "embauche"
+    - "emploi"
+    - "offre d'emploi"
+    - "appel d'offres"
+    - "appel à projets"
+  "Agriculture":
+    - "agriculture"
+    - "cacao"
+    - "anacarde"
+    - "hévéa"
+    - "coton"
+    - "agro"
+    - "planteur"
+    - "récolte"
+  "Santé":
+    - "santé"
+    - "hôpital"
+    - "CMU"
+    - "vaccin"
+    - "maladie"
+    - "médecin"
+  "Éducation":
+    - "éducation"
+    - "école"
+    - "université"
+    - "enseignement"
+    - "élèves"
+    - "étudiants"
+    - "baccalauréat"
+    - "examen"
+    - "formation"
+  "Plan de développement":
+    - "Plan National de Développement"
+    - "PND"
+    - "développement"
+    - "infrastructure"
+    - "projet structurant"
+    - "BTP"
+    - "zone industrielle"
+  "Bien-être & social":
+    - "protection sociale"
+    - "logement social"
+    - "cadre de vie"
+    - "environnement"
+    - "qualité de vie"
+  "Économie & Business":
+    - "économie"
+    - "marché"
+    - "investissement"
+    - "croissance"
+    - "entreprise"
+    - "CEPICI"
+    - "PIB"
+  "Politique":
+    - "politique"
+    - "gouvernement"
+    - "ministre"
+    - "président"
+    - "assemblée"
+    - "élection"
 
 sources:
 
   # ─── ÉCONOMIE & BUSINESS ───────────────────────────────────────
   # Flux RSS de rubrique AIP (site WordPress, flux = URL rubrique + /feed/)
-  - name: "💼 Économie & Business"
+  - name: "AIP Économie"
     type: rss
     url: "https://www.aip.ci/category/rubriques/economie/feed/"
+    category: "Économie & Business"   # catégorie fixe (prioritaire)
     limit: 20
 
   # ─── AGRICULTURE ───────────────────────────────────────────────
-  - name: "🌾 Agriculture"
+  - name: "AIP Agriculture"
     type: rss
     url: "https://www.aip.ci/category/rubriques/agriculture/feed/"
+    category: "Agriculture"
     limit: 20
 
   # ─── SANTÉ ─────────────────────────────────────────────────────
-  - name: "🏥 Santé"
+  - name: "AIP Santé"
     type: rss
     url: "https://www.aip.ci/category/rubriques/sante/feed/"
+    category: "Santé"
     limit: 20
 
   # ─── POLITIQUE ─────────────────────────────────────────────────
-  - name: "🏛️ Politique"
+  - name: "AIP Politique"
     type: rss
     url: "https://www.aip.ci/category/rubriques/politique/feed/"
+    category: "Politique"
     limit: 20
 
   # ─── PLAN DE DÉVELOPPEMENT ─────────────────────────────────────
   # Pas de rubrique dédiée : on filtre le flux principal par mots-clés.
-  - name: "📈 Plan de développement"
+  - name: "AIP Plan de développement"
     type: rss
     url: "https://www.aip.ci/feed/"
+    category: "Plan de développement"
     limit: 60
     keywords:
       - "Plan National de Développement"
@@ -52,9 +131,10 @@ sources:
       - "zone industrielle"
 
   # ─── ÉDUCATION ─────────────────────────────────────────────────
-  - name: "🎓 Éducation"
+  - name: "AIP Éducation"
     type: rss
     url: "https://www.aip.ci/feed/"
+    category: "Éducation"
     limit: 60
     keywords:
       - "éducation"
@@ -70,9 +150,10 @@ sources:
       - "CAFOP"
 
   # ─── BIEN-ÊTRE ─────────────────────────────────────────────────
-  - name: "🌿 Bien-être & social"
+  - name: "AIP Bien-être & social"
     type: rss
     url: "https://www.aip.ci/feed/"
+    category: "Bien-être & social"
     limit: 60
     keywords:
       - "bien-être"
@@ -86,9 +167,9 @@ sources:
       - "qualité de vie"
 
   # ─── PORTAIL GÉNÉRALISTE (RSS Abidjan.net) ─────────────────────
-  # ⚠️ À COMPLÉTER : récupère l'URL exacte du flux sur
-  #    https://news.abidjan.net/rss  (choisis la catégorie voulue)
-  # - name: "🗞️ Abidjan.net — Une"
+  # À COMPLÉTER : récupère l'URL exacte du flux sur
+  # https://news.abidjan.net/rss  (choisis la catégorie voulue)
+  # - name: "Abidjan.net — Une"
   #   type: rss
   #   url: "https://news.abidjan.net/rss/..."   # <-- coller l'URL réelle
   #   limit: 20
@@ -96,9 +177,10 @@ sources:
   # ─── RADAR EMPLOI CACHÉ (signaux faibles) ──────────────────────
   # Réutilise le flux éco, mais ne garde que les news qui annoncent
   # une embauche imminente AVANT publication d'une offre.
-  - name: "📡 Radar emploi caché"
+  - name: "Radar emploi caché"
     type: rss
     url: "https://www.aip.ci/category/rubriques/economie/feed/"
+    category: "Emploi & opportunités"
     limit: 40
     keywords:
       - "recrute"
@@ -120,20 +202,22 @@ sources:
       - "emplois"
 
   # ─── OFFRES D'EMPLOI PUBLIQUES (scraping) ──────────────────────
-  # ⚠️ Les sélecteurs CSS ci-dessous sont des EXEMPLES.
-  #    Ouvre la page → clic droit → "Inspecter" → ajuste item/title/link.
-  - name: "🧑‍💼 Offres — Novojob"
+  # Les sélecteurs CSS ci-dessous sont des EXEMPLES.
+  # Ouvre la page → clic droit → "Inspecter" → ajuste item/title/link.
+  - name: "Offres — Novojob"
     type: scrape
     url: "https://www.novojob.com/cote-d-ivoire/offres-d-emploi"
+    category: "Emploi & opportunités"
     selectors:
       item: ".job-card, article, .offer"     # bloc de chaque offre
       title: "h2, h3, .job-title"
       link: "a"
     limit: 25
 
-  - name: "🧑‍💼 Offres — Educarriere"
+  - name: "Offres — Educarriere"
     type: scrape
     url: "https://emploi.educarriere.ci/nos-offres"
+    category: "Emploi & opportunités"
     selectors:
       item: ".offre, .job, article"
       title: "h2, h3, .titre"
@@ -141,9 +225,10 @@ sources:
     limit: 25
 
   # ─── APPELS D'OFFRES (signal de marchés → futurs recrutements) ──
-  - name: "📑 Appels d'offres"
+  - name: "Appels d'offres"
     type: scrape
     url: "https://www.educarriere.ci/appelsdoffres/page/all"
+    category: "Emploi & opportunités"
     selectors:
       item: ".appel, tr, article, .item"
       title: "h2, h3, td, a"
@@ -151,10 +236,10 @@ sources:
     limit: 20
 
   # ─── GÉNÉRALISTES SANS RSS (scraping) ──────────────────────────
-  # ⚠️ Sélecteurs de DÉPART : lance d'abord `python inspect_page.py <url>`
-  #    pour obtenir les vrais sélecteurs, puis remplace item/title/link.
+  # Sélecteurs de DÉPART : lance d'abord `python inspect_page.py <url>`
+  # pour obtenir les vrais sélecteurs, puis remplace item/title/link.
   # Les `keywords` limitent ces généralistes à tes thèmes (sinon trop de bruit).
-  - name: "🌍 Koaci"
+  - name: "Koaci"
     type: scrape
     url: "https://www.koaci.com/"
     selectors:
@@ -172,7 +257,7 @@ sources:
       - "recrute"
       - "investissement"
 
-  - name: "🌍 Fraternité Matin"
+  - name: "Fraternité Matin"
     type: scrape
     url: "https://www.fratmat.info/"
     selectors:
@@ -190,7 +275,7 @@ sources:
       - "recrute"
       - "investissement"
 
-  - name: "🌍 Linfodrome"
+  - name: "Linfodrome"
     type: scrape
     url: "https://www.linfodrome.com/"
     selectors:

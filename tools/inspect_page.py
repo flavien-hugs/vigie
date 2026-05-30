@@ -7,6 +7,8 @@ Repère les blocs répétés contenant un lien + un titre (= les articles d'une
 liste), affiche leur sélecteur 'item', puis un aperçu des titres/liens.
 Recopie le sélecteur proposé dans config.yaml, vérifie l'aperçu, ajuste.
 """
+
+import logging
 import sys
 from collections import Counter
 from urllib.parse import urljoin
@@ -16,6 +18,10 @@ try:
     from bs4 import BeautifulSoup
 except ImportError:
     sys.exit("Installe d'abord :  pip install requests beautifulsoup4")
+
+# Logs (exploration de la page) -> stderr ; le bloc YAML à coller -> stdout (print).
+logging.basicConfig(level=logging.INFO, format="%(message)s", stream=sys.stderr)
+log = logging.getLogger("inspect_page")
 
 UA = {"User-Agent": "Mozilla/5.0 (selector-inspector)"}
 
@@ -50,13 +56,13 @@ def main():
 
     top = [(s, c) for s, c in counter.most_common(15) if c >= 3] or counter.most_common(8)
 
-    print(f"\nBlocs répétés les plus probables sur {url} :\n")
+    log.info("\nBlocs répétés les plus probables sur %s :\n", url)
     if not top:
-        print("  (rien de net — la page est peut-être rendue en JavaScript ;")
-        print("   dans ce cas, scraping classique impossible, voir RSS.app)")
+        log.warning("  (rien de net — la page est peut-être rendue en JavaScript ;")
+        log.warning("   dans ce cas, scraping classique impossible, voir RSS.app)")
         return
     for sel, count in top:
-        print(f'  {count:3}×  item: "{sel}"')
+        log.info('  %3d×  item: "%s"', count, sel)
 
     # 2) Aperçu avec le meilleur candidat.
     best_sel, _ = top[0]
@@ -67,27 +73,27 @@ def main():
         return t.name == name and (first_class is None or first_class in (t.get("class") or []))
 
     nodes = [t for t in soup.find_all(name) if match(t)][:6]
-    print(f'\nAperçu avec item = "{best_sel}" :\n')
+    log.info('\nAperçu avec item = "%s" :\n', best_sel)
     for node in nodes:
         h = node.find(["h1", "h2", "h3", "h4"])
         a = node.find("a", href=True)
         title = (h.get_text(strip=True) if h else (a.get_text(strip=True) if a else ""))[:70]
         link = urljoin(url, a["href"]) if a else ""
-        print(f"  • {title}")
-        print(f"    {link}")
+        log.info("  • %s", title)
+        log.info("    %s", link)
 
     # 3) Suggestion prête à coller.
     h = example[best_sel].find(["h1", "h2", "h3", "h4"])
     title_sel = h.name if h else "a"
-    print("\n--- À coller dans config.yaml ---")
-    print(f'  - name: "À nommer"')
-    print(f"    type: scrape")
+    log.info("\n--- À coller dans config.yaml ---")
+    print('  - name: "À nommer"')
+    print("    type: scrape")
     print(f'    url: "{url}"')
-    print(f"    selectors:")
+    print("    selectors:")
     print(f'      item: "{best_sel}"')
     print(f'      title: "{title_sel}"')
-    print(f'      link: "a"')
-    print(f"    limit: 20")
+    print('      link: "a"')
+    print("    limit: 20")
 
 
 if __name__ == "__main__":

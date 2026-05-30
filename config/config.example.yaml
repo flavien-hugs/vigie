@@ -1,23 +1,38 @@
 # ─── Configuration de l'agrégateur ───────────────────────────────
-database: aggregator.db
-subject: "🗞️ Votre résumé quotidien"
+database: data.db
+subject: "Votre résumé quotidien"
 
 # Mots-clés globaux : ne garder que les infos qui en contiennent un.
 # Laisser vide ([]) pour tout garder. Peut être surchargé par source.
 keywords: []
 
+# ─── Catégories (classement hybride) ─────────────────────────────
+# Chaque info reçoit une catégorie :
+#   • si la source déclare `category:`, elle l'emporte ;
+#   • sinon on prend la 1re catégorie ci-dessous dont un mot-clé
+#     apparaît dans le titre/résumé (l'ORDRE fait la priorité) ;
+#   • à défaut → « Divers ».
+# Le résumé est ensuite regroupé par catégorie.
+categories:
+  Technologie: ["python", "ia", "ai", "data", "logiciel"]
+  Économie: ["marché", "bourse", "investissement", "croissance"]
+  International: ["monde", "diplomatie", "guerre"]
+
 # ─── Sources ─────────────────────────────────────────────────────
 sources:
   # --- RSS : le plus simple et le plus fiable ---
+  # `category:` fixe la catégorie de toute la source (prioritaire).
   - name: "Le Monde — Une"
     type: rss
     url: "https://www.lemonde.fr/rss/une.xml"
     limit: 15
+    # pas de `category:` -> chaque article est classé auto par mots-clés
 
   - name: "Hacker News"
     type: rss
     url: "https://hnrss.org/frontpage"
     keywords: ["python", "ia", "ai", "data"]   # filtre propre à cette source
+    category: "Technologie"                     # catégorie fixe pour cette source
 
   # --- API JSON (exemple : météo Open-Meteo, sans clé) ---
   # 'items_path' pointe vers la liste dans le JSON ; 'fields' mappe les champs.
